@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مذاكرة نمو الطفل - امتحان الحد</title>
+<style>
+body{font-family:system-ui;background:#eef1ff;margin:0;padding:14px;color:#222;line-height:1.8}
+.dark{background:#14162a;color:#eee}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 18px #0002}
+.dark .card{background:#22253f}button{padding:10px 14px;border:0;border-radius:12px;background:#6c5ce7;color:#fff;margin:4px;font-size:16px}
+button.alt{background:#00b894}button.warn{background:#e17055}input,select{width:100%;padding:12px;border-radius:12px;box-sizing:border-box;margin:6px 0;font-size:16px}
+.hide{display:none}.tag{background:#ffeaa7;padding:2px 10px;border-radius:20px;color:#222}.good{color:#00b894;font-weight:bold}.bad{color:#d63031;font-weight:bold}
+#bar{height:14px;background:#ddd;border-radius:20px;overflow:hidden}#fill{height:100%;width:0;background:#00b894;transition:.4s}
+.flash{font-size:22px;text-align:center;padding:28px;cursor:pointer}
+</style></head><body>
+<h1>🧠 نمو الطفل والذكاء</h1><p>امتحان الحد، ذاكر بالترتيب: افهم، اربط، جرب نفسك، وبعدين الكبسولة.</p>
+<button onclick="document.body.classList.toggle('dark')">🌙 ليلي</button>
+<button class="alt" onclick="show('learn')">📚 الشرح</button>
+<button class="alt" onclick="show('flash')">🃏 فلاش كارد</button>
+<button class="alt" onclick="show('quiz')">🎯 أسئلة</button>
+<button class="warn" onclick="show('capsule')">💊 ليلة الامتحان</button>
+<button onclick="show('ai')">🤖 اسأل المساعد</button>
+<div class="card">تقدمك <div id="bar"><div id="fill"></div></div><span id="prog">0%</span></div>
+
+<section id="learn"><input placeholder="ابحث في الشرح..." oninput="render(this.value)"><div id="lessons"></div></section>
+
+<section id="flash" class="hide"><div class="card flash" id="fc" onclick="flip()"></div>
+<button onclick="nextF(-1)">اللي قبله</button><button onclick="nextF(1)">اللي بعده</button></section>
+
+<section id="quiz" class="hide"><div class="card"><span class="tag" id="qtype"></span><h3 id="q"></h3><div id="opts"></div><p id="why"></p>
+<button class="alt" onclick="nextQ()">سؤال بعده</button><p id="score"></p></div></section>
+
+<section id="capsule" class="hide"><div class="card"><h2>💊 كبسولة ليلة الامتحان</h2>
+<p><b>تسلسل النمو:</b> شهر يقبض ويرى قريب، 3 شهور يجلس بمساعدة ويلف راسه، 6-7 يجلس لوحده شوية وينقل الحاجة من ايد لايد ويميز الوشوش، 9 شهور يحبو ويجلس ثابت ويمسك القلم.</p>
+<p><b>اربطها كده:</b> كل ما العمر يكبر، التحكم يزيد: قبضة، بعدين راس، بعدين قعدة، بعدين حبو واستكشاف.</p>
+<p><b>الذكاء:</b> أقل من 70 إعاقة عقلية، 70-90 بطء تعلم، 90-110 متوسط، 110-120 فوق المتوسط، فوق 120 عبقرية.</p>
+<p><b>مرض × اضطراب:</b> المرض سبب عضوي محدد، الاضطراب خلل وظيفي من غير سبب واحد واضح.</p>
+<p><b>CP:</b> شلل دماغي، بيأثر حركي وعقلي، وعوامل خطورته قبل وأثناء وبعد الولادة.</p></div></section>
+
+<section id="ai" class="hide"><div class="card"><h2>🤖 ملخبط في حاجة؟ اسألني</h2>
+<input id="ask" placeholder="مثال: يعني ايه بطء تعلم؟"><button onclick="answer()">جاوبني</button><p id="ans"></p></div></section>
+
+<script>
+const L=[
+["نمو أول شهر","الطفل لسه بيبدأ يتعرف على الدنيا. بيقفل ايده على الحاجة اللي تلمس كفه، ودي قبضة انعكاسية. لو حطيته على بطنه يحرك رجليه. وبصره ضعيف، بيشوف القريب بس، عشان كده وش الأم القريب منه هو أهم حاجة عنده.","اربط: شهر = قبضة + بصر قريب"],
+["3 شهور","التحكم بيزيد. يجلس بمساعدة، ولو على بطنه يرفع ويلف راسه يمين وشمال، يعني عضلات الرقبة قويت. ويمسك الحاجة ويحركها، فبقى فيه تناسق بين العين والايد.","اربط: 3 = راس بتلف + قعدة بمساعدة"],
+["6 - 7 شهور","دي نقلة كبيرة. يجلس لوحده فترة قصيرة، ينقل اللعبة من اليمين للشمال، يحط كل حاجة على بقه عشان يستكشفها، ويميز الوشوش ويعرف أمه من الغريب.","اربط: 6 = نقل من ايد لايد + تمييز وشوش"],
+["9 شهور","بقى مستكشف. يحبو، يجلس بدون مساعدة بثبات، بصره أوسع، ويمسك القلم بصباعه، يعني المهارات الدقيقة بدأت.","اربط: 9 = حبو + مسكة قلم"],
+["عوامل الخطورة والشلل الدماغي CP","CP يعني Cerebral Palsy شلل دماغي. بيأثر على الحركة وممكن على العقل. عوامل الخطورة بتتقسم قبل الولادة وأثناء الولادة وبعد الولادة، وأي تأخر واضح في المعايير الحركية والحسية عن عمره علامة لازم تتابع.","اربط: تأخر حركي واضح = فكر في CP"],
+["مرض ولا اضطراب؟","المرض Disease خلل عضوي في عضو وله سبب محدد نقدر نشاور عليه. الاضطراب خلل وظيفي أو فسيولوجي، الأعراض موجودة بس مفيش سبب واحد واضح. عشان كده بنقول اضطراب نفسي مش مرض نفسي في حالات كتير.","اربط: مرض = سبب واضح، اضطراب = وظيفة ملخبطة"],
+["درجات الذكاء IQ","أقل من 70: إعاقة عقلية. 70-90: أقل من المتوسط وبطء تعلم، وده بيفهم بس أبطأ من زمايله ومحتاج تكرار. 90-110: متوسط Normal وده أغلب الناس. 110-120: أعلى من المتوسط. فوق 120: عبقرية. والذكاء مش حاجة واحدة، هو مجموع قدرات.","اربط: 100 في النص = طبيعي"],
+["مين أذكى؟","سؤال بييجي في المحاضرة: الفروق موجودة، وحسب كلام المحاضرة الأكثر عبقرية والأكثر غباء من الذكور، يعني التشتت عند الذكور أوسع، مش معناها كل ذكر أذكى من كل أنثى.","اربط: تشتت أوسع مش تفوق مطلق"]];
+let done=new Set();
+function render(f=""){lessons.innerHTML=L.filter(x=>x.join(" ").includes(f)).map(x=>`<div class="card"><h3>${x[0]}</h3><p>${x[1]}</p><p class="tag">${x[2]}</p><br><button class="alt" onclick="mark('${x[0]}')">فهمتها ✅</button></div>`).join("")}
+function mark(t){done.add(t);let p=Math.round(done.size/L.length*100);fill.style.width=p+"%";prog.textContent=p+"%"}
+render();
+let fi=0,face=0;function drawF(){fc.textContent=face?L[fi][2]:L[fi][0]+"  (دوس عشان تقلب)"}
+function flip(){face=!face;drawF()}function nextF(d){fi=(fi+d+L.length)%L.length;face=0;drawF()}drawF();
+const Q=[
+["اختيارات","طفل بينقل اللعبة من ايده اليمين للشمال وبيميز وش أمه، عمره؟",["شهر","6-7 شهور","3 شهور"],1,"لأن نقل الحاجة بين الايدين وتمييز الوشوش علامة 6-7 شهور. شهر قبضة بس، و3 شهور لسه بيقعد بمساعدة."],
+["صح وغلط","درجة ذكاء 85 معناها إعاقة عقلية.",["صح","غلط"],1,"غلط، لأن الإعاقة أقل من 70. أما 70-90 فده بطء تعلم، بيفهم بس أبطأ."],
+["اختيارات","طفل بيحبو وبيمسك القلم، عمره؟",["9 شهور","شهر","3 شهور"],0,"الحبو ومسكة القلم مهارات 9 شهور، لأنها محتاجة تحكم حركي دقيق."],
+["صح وغلط","الاضطراب له سبب عضوي واحد واضح.",["صح","غلط"],1,"غلط، ده تعريف المرض. الاضطراب خلل وظيفي من غير سبب واحد واضح."],
+["اختيارات","ذكاء 100 يعني؟",["عبقرية","متوسط Normal","بطء تعلم"],1,"لأن المتوسط من 90 ل110، و100 في النص بالظبط."],
+["اختيارات","CP بيأثر أساسا على؟",["الحركة وممكن العقل","البصر بس","السمع بس"],0,"الشلل الدماغي مشكلة حركية أساسا وممكن يصاحبها تأثر عقلي."]];
+let qi=0,sc=0,answered=0;
+function drawQ(){qtype.textContent=Q[qi][0];q.textContent=Q[qi][1];why.textContent="";opts.innerHTML=Q[qi][2].map((o,j)=>`<button onclick="check(${j})">${o}</button>`).join("")}
+function check(j){answered++;let ok=j==Q[qi][3];if(ok)sc++;why.innerHTML=(ok?'<span class="good">صح ✅</span> ':'<span class="bad">غلط ❌</span> ')+Q[qi][4];score.textContent=`نتيجتك ${sc} من ${answered}`}
+function nextQ(){qi=(qi+1)%Q.length;drawQ()}drawQ();
+function show(id){["learn","flash","quiz","capsule","ai"].forEach(x=>document.getElementById(x).classList.toggle("hide",x!=id))}
+function answer(){let v=ask.value;let hit=L.find(x=>v.split(" ").some(w=>w.length>2&&x.join(" ").includes(w)));
+ans.textContent=hit?hit[1]+"  |  "+hit[2]:"الحتة دي مش واضحة في المنهج اللي عندي، اسألني عنها في الشات وأنا أشرحهالك وأزودها هنا."}
+</script></body></html>
